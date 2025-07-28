@@ -1,0 +1,131 @@
+import { HostPreferences } from '../types/custom-context';
+
+export class HostPreferencesService {
+  private cache = new Map<string, HostPreferences>();
+  private cacheExpiry = new Map<string, number>();
+  private cacheTTL = 5 * 60 * 1000; // 5 minutes
+
+  private defaultPreferences: HostPreferences = {
+    theme: 'default',
+    layout: 'standard',
+    features: ['search', 'comments', 'social-share'],
+    branding: {
+      logo: '/logo.svg',
+      primaryColor: '#3b82f6',
+      secondaryColor: '#64748b'
+    },
+    seo: {
+      title: 'Waivio Next',
+      description: 'Next.js application with multi-tenant support',
+      keywords: ['waivio', 'nextjs', 'multi-tenant']
+    }
+  };
+
+  private hostConfigurations: Record<string, Partial<HostPreferences>> = {
+    'site-a.com': {
+      theme: 'corporate',
+      branding: {
+        logo: '/site-a-logo.svg',
+        primaryColor: '#059669',
+        secondaryColor: '#047857'
+      },
+      seo: {
+        title: 'Site A - Corporate Platform',
+        description: 'Professional business platform',
+        keywords: ['business', 'corporate', 'platform']
+      }
+    },
+    'site-b.com': {
+      theme: 'modern',
+      layout: 'grid',
+      features: ['search', 'analytics', 'api'],
+      branding: {
+        logo: '/site-b-logo.svg',
+        primaryColor: '#dc2626',
+        secondaryColor: '#991b1b'
+      },
+      seo: {
+        title: 'Site B - Modern Interface',
+        description: 'Cutting-edge user experience',
+        keywords: ['modern', 'interface', 'ux']
+      }
+    }
+  };
+
+  async getPreferences(host: string): Promise<HostPreferences> {
+    const cacheKey = this.normalizeDomain(host);
+    
+    if (this.isCacheValid(cacheKey)) {
+      return this.cache.get(cacheKey)!;
+    }
+
+    const preferences = await this.fetchPreferences(host);
+    this.setCache(cacheKey, preferences);
+    
+    return preferences;
+  }
+
+  private async fetchPreferences(host: string): Promise<HostPreferences> {
+    const normalizedHost = this.normalizeDomain(host);
+    const hostConfig = this.hostConfigurations[normalizedHost] || {};
+    
+    const preferences: HostPreferences = {
+      ...this.defaultPreferences,
+      ...hostConfig,
+      branding: {
+        ...this.defaultPreferences.branding,
+        ...hostConfig.branding
+      },
+      seo: {
+        ...this.defaultPreferences.seo,
+        ...hostConfig.seo
+      }
+    };
+
+    return preferences;
+  }
+
+  private normalizeDomain(host: string): string {
+    return host.replace(/^www\./, '').toLowerCase();
+  }
+
+  private isCacheValid(cacheKey: string): boolean {
+    if (!this.cache.has(cacheKey)) return false;
+    
+    const expiry = this.cacheExpiry.get(cacheKey);
+    if (!expiry || Date.now() > expiry) {
+      this.cache.delete(cacheKey);
+      this.cacheExpiry.delete(cacheKey);
+      return false;
+    }
+    
+    return true;
+  }
+
+  private setCache(cacheKey: string, preferences: HostPreferences): void {
+    this.cache.set(cacheKey, preferences);
+    this.cacheExpiry.set(cacheKey, Date.now() + this.cacheTTL);
+  }
+
+  clearCache(host?: string): void {
+    if (host) {
+      const cacheKey = this.normalizeDomain(host);
+      this.cache.delete(cacheKey);
+      this.cacheExpiry.delete(cacheKey);
+    } else {
+      this.cache.clear();
+      this.cacheExpiry.clear();
+    }
+  }
+
+  addHostConfiguration(host: string, config: Partial<HostPreferences>): void {
+    const normalizedHost = this.normalizeDomain(host);
+    this.hostConfigurations[normalizedHost] = config;
+    this.clearCache(host);
+  }
+
+  getHostConfiguration(host: string): Partial<HostPreferences> | undefined {
+    const normalizedHost = this.normalizeDomain(host);
+    return this.hostConfigurations[normalizedHost];
+  }
+}

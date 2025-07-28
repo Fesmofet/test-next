@@ -1,17 +1,52 @@
+'use client';
+
 import Image from "next/image";
+import { useHost } from "../components/HostProvider";
 
 export default function Home() {
+  const { preferences, loading } = useHost();
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+      </div>
+    );
+  }
+
   return (
     <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
+        <div className="flex items-center gap-4">
+          <Image
+            className="dark:invert"
+            src={preferences?.branding.logo || "/next.svg"}
+            alt="Logo"
+            width={180}
+            height={38}
+            priority
+          />
+          {preferences && (
+            <div className="text-sm text-gray-600">
+              Theme: {preferences.theme} | Layout: {preferences.layout}
+            </div>
+          )}
+        </div>
+        
+        <div 
+          className="p-4 rounded-lg"
+          style={{
+            backgroundColor: `${preferences?.branding.primaryColor}20` || '#3b82f620',
+            borderColor: preferences?.branding.primaryColor || '#3b82f6',
+            borderWidth: '1px'
+          }}
+        >
+          <h1 className="text-2xl font-bold mb-2" style={{ color: preferences?.branding.primaryColor }}>
+            {preferences?.seo.title || 'Waivio Next'}
+          </h1>
+          <p className="text-gray-700">{preferences?.seo.description}</p>
+        </div>
+
         <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
           <li className="mb-2 tracking-[-.01em]">
             Get started by editing{" "}
@@ -23,11 +58,26 @@ export default function Home() {
           <li className="tracking-[-.01em]">
             Save and see your changes instantly.
           </li>
+          <li className="mt-2 tracking-[-.01em]">
+            Current host configuration: <strong>{preferences?.theme}</strong> theme with <strong>{preferences?.layout}</strong> layout
+          </li>
         </ol>
+
+        {preferences?.features && (
+          <div className="bg-gray-100 p-4 rounded-lg">
+            <h3 className="font-semibold mb-2">Enabled Features:</h3>
+            <ul className="list-disc list-inside text-sm">
+              {preferences.features.map((feature, index) => (
+                <li key={index}>{feature}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <div className="flex gap-4 items-center flex-col sm:flex-row">
           <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
+            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center text-white gap-2 hover:opacity-80 font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
+            style={{ backgroundColor: preferences?.branding.primaryColor || '#3b82f6' }}
             href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
             target="_blank"
             rel="noopener noreferrer"
@@ -42,7 +92,11 @@ export default function Home() {
             Deploy now
           </a>
           <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
+            className="rounded-full border border-solid transition-colors flex items-center justify-center hover:bg-gray-100 font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
+            style={{ 
+              borderColor: preferences?.branding.secondaryColor || '#64748b',
+              color: preferences?.branding.secondaryColor || '#64748b'
+            }}
             href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
             target="_blank"
             rel="noopener noreferrer"
