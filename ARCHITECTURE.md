@@ -57,6 +57,12 @@ The Express-based custom server handles:
 - Supports performance analytics
 - Memory and response time monitoring
 
+#### `PostsService`
+- Manages post data fetching and caching
+- Supports pagination and filtering
+- Implements mock data for development
+- Provides TypeScript interfaces for post structure
+
 ### 3. Components
 
 #### `HostProvider`
@@ -69,7 +75,99 @@ The Express-based custom server handles:
 - Supports theme switching
 - Responsive design adaptation
 
-### 4. API Routes
+#### `HostSpecificLayout`
+- **Configuration-driven layout system** for multi-host support
+- **Component variants**: Different header, hero, content, footer styles per host
+- **Deep nesting support**: Handles infinite component nesting
+- **Host-specific configurations**: Each domain gets its own layout config
+- **Component registry**: Dynamic component composition
+
+#### `ComponentFactory`
+- **Dynamic component composition** system
+- **Conditional rendering**: Show/hide components based on host, theme, bot status
+- **Registry pattern**: Register components dynamically
+- **Type-safe configuration**: Full TypeScript support for component configs
+- **Layout configurations**: JSON-based layout definitions per host
+
+#### `SharedLayout` (Legacy)
+- **Unified layout component** for common UI structure
+- **Eliminates code duplication** between server and client pages
+- **Consistent UI**: Both pages look identical
+- **Easy maintenance**: Single source of truth for layout
+
+#### `PostsContent`
+- **Shared content component** for posts display
+- **Loading states**: Skeleton loading for better UX
+- **Features section**: Dynamic feature display
+- **Bot-specific messaging**: Different content for bots vs users
+
+#### `PostCard` & `PostsList`
+- **Individual post display** with images, metadata, tags
+- **Responsive grid/list layouts** based on host preferences
+- **Hover effects** and smooth transitions
+- **SEO-optimized** image handling
+
+#### `Navigation`
+- **Client-side only navigation** to avoid hydration issues
+- **Loading states** with skeleton placeholders
+- **Browser extension compatibility** with suppressHydrationWarning
+- **Smooth transitions** and responsive design
+
+### 4. Layout Architecture
+
+#### Component Composition Strategy
+```
+HostSpecificLayout
+├── Header (default/minimal/transparent)
+├── Hero (gradient/banner/fullscreen)
+├── Content (grid/list/masonry)
+│   ├── PostsSection
+│   └── FeaturesSection
+└── Footer (simple/detailed/minimal)
+```
+
+#### Configuration-Driven Layouts
+```typescript
+// Each host gets its own layout configuration
+'localhost:3000': {
+  header: 'default',    // Full header with logo + nav
+  hero: 'gradient',     // Purple gradient hero
+  content: 'grid',      // Grid layout for posts
+  footer: 'simple'      // Simple footer
+}
+
+'site-a.com': {
+  header: 'minimal',    // Minimal header
+  hero: 'banner',       // Simple banner
+  content: 'list',      // List layout
+  footer: 'detailed'    // Detailed footer
+}
+
+'site-b.com': {
+  header: 'transparent', // Transparent overlay header
+  hero: 'fullscreen',    // Full-screen hero
+  content: 'masonry',    // Masonry layout
+  footer: 'minimal'      // Minimal footer
+}
+```
+
+#### Component Factory System
+- **Dynamic composition**: Build layouts from JSON configuration
+- **Conditional rendering**: Components show/hide based on conditions
+- **Registry pattern**: Register components dynamically
+- **Deep nesting**: Support for infinite component nesting
+- **Type safety**: Full TypeScript support for configurations
+
+#### Benefits of Flexible Architecture
+- ✅ **No code duplication** - Single component definitions
+- ✅ **Easy to extend** - Add new hosts by adding config
+- ✅ **Flexible composition** - Mix and match components
+- ✅ **Conditional rendering** - Show different components per host
+- ✅ **Type safety** - Full TypeScript support
+- ✅ **Performance** - Only render what's needed
+- ✅ **Maintainable** - Clear separation of concerns
+
+### 5. API Routes
 
 #### `/api/host-preferences`
 - Exposes host preferences for client-side access
@@ -86,14 +184,16 @@ The Express-based custom server handles:
 2. **Host Detection**: Extracts and normalizes host header
 3. **Bot Detection**: Analyzes user-agent for bot patterns
 4. **Preference Loading**: Fetches host-specific configuration
-5. **Middleware Processing**: Applies conditional middleware
-6. **Render Strategy Selection**: 
+5. **Layout Selection**: Determines host-specific layout configuration
+6. **Component Composition**: Factory creates component tree from config
+7. **Middleware Processing**: Applies conditional middleware
+8. **Render Strategy Selection**: 
    - Bot → SSR with full HTML and SEO optimization
    - SEO-critical paths → Hybrid rendering
    - Performance-critical paths → CSR
    - Default → CSR with hydration
-7. **Performance Monitoring**: Track metrics and cache headers
-8. **Response**: Sends appropriate content with optimized headers
+9. **Performance Monitoring**: Track metrics and cache headers
+10. **Response**: Sends appropriate content with optimized headers
 
 ## Configuration
 
@@ -208,17 +308,26 @@ hostPreferencesService.addHostConfiguration('new-site.com', {
 ## Extensibility
 
 The architecture supports:
-- Custom rendering strategies
-- Plugin-based middleware
-- Dynamic host configuration
-- Feature flag management
-- A/B testing framework
-- Custom analytics providers
+- **Custom rendering strategies** with host-specific optimization
+- **Plugin-based middleware** with conditional application
+- **Dynamic host configuration** with JSON-based layouts
+- **Component factory system** for infinite nesting and composition
+- **Feature flag management** with environment-based controls
+- **A/B testing framework** with host-specific variants
+- **Custom analytics providers** with performance monitoring
+- **Layout composition** with configuration-driven component trees
+- **Host-specific theming** with dynamic style application
+- **Conditional rendering** based on host, theme, and user agent
 
 ## Future Enhancements
 
-- Database-backed host configuration
-- Real-time preference updates
-- Advanced caching strategies
-- Edge deployment optimization
-- Internationalization support
+- **Database-backed host configuration** with dynamic updates
+- **Real-time preference updates** with WebSocket integration
+- **Advanced caching strategies** with Redis and CDN optimization
+- **Edge deployment optimization** with Vercel Edge Functions
+- **Internationalization support** with host-specific locales
+- **Visual layout builder** for non-technical users
+- **Component marketplace** for third-party layouts
+- **Advanced analytics** with host-specific metrics
+- **Performance optimization** with automatic code splitting
+- **SEO automation** with dynamic meta tag generation

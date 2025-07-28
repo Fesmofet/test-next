@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   trailingSlash: false,
   // Enable image optimization
   images: {
-    domains: ['localhost'],
+    domains: ['localhost', 'images.unsplash.com'],
     unoptimized: false
   }
 };

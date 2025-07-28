@@ -28,6 +28,26 @@ export class HostPreferencesService {
   };
 
   private hostConfigurations: Record<string, Partial<HostPreferences>> = {
+    'localhost:3000': {
+      theme: 'startup',
+      layout: 'hero',
+      features: ['search', 'comments', 'social-share', 'analytics'],
+      branding: {
+        logo: '/waivio-logo.svg',
+        primaryColor: '#8b5cf6',
+        secondaryColor: '#7c3aed'
+      },
+      seo: {
+        title: 'Waivio - Next Generation Platform',
+        description: 'Building the future of web applications',
+        keywords: ['waivio', 'nextjs', 'startup', 'innovation']
+      },
+      performance: {
+        enableStreaming: true,
+        enablePreloading: true,
+        cacheStrategy: 'conservative'
+      }
+    },
     'site-a.com': {
       theme: 'corporate',
       branding: {
