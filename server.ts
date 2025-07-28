@@ -3,6 +3,8 @@ import next from 'next';
 import { HostPreferencesService } from './src/services/host-preferences';
 import { BotDetectionService } from './src/services/bot-detection';
 import { MiddlewareManager } from './src/services/middleware-manager';
+import { RenderStrategyService } from './src/services/render-strategy';
+import crypto from 'crypto';
 
 const dev = process.env.NODE_ENV !== 'production';
 const hostname = 'localhost';
@@ -17,23 +19,41 @@ app.prepare().then(() => {
   const hostPreferencesService = new HostPreferencesService();
   const botDetectionService = new BotDetectionService();
   const middlewareManager = new MiddlewareManager();
+  const renderStrategyService = new RenderStrategyService();
 
   server.use(express.json());
 
   server.use(async (req, res, nextFn) => {
     const host = req.get('host') || 'default';
     const userAgent = req.get('user-agent') || '';
+    const path = req.path;
+    const requestId = crypto.randomUUID();
+    const timestamp = Date.now();
     
     const isBot = botDetectionService.isBot(userAgent);
     const hostPreferences = await hostPreferencesService.getPreferences(host);
+    const renderStrategy = renderStrategyService.determineRenderStrategy(
+      userAgent,
+      hostPreferences,
+      path
+    );
 
     req.customContext = {
       host,
       userAgent,
       isBot,
       hostPreferences,
-      renderMode: isBot ? 'ssr' : 'csr'
+      renderStrategy,
+      path,
+      timestamp,
+      requestId
     };
+
+    // Apply cache headers based on render strategy
+    const cacheHeaders = renderStrategyService.getCacheHeaders(renderStrategy);
+    Object.entries(cacheHeaders).forEach(([key, value]) => {
+      res.setHeader(key, value);
+    });
 
     nextFn();
   });

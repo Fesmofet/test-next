@@ -1,3 +1,5 @@
+import { RenderStrategy } from '../services/render-strategy';
+
 export interface HostPreferences {
   theme: string;
   layout: string;
@@ -12,6 +14,11 @@ export interface HostPreferences {
     description: string;
     keywords: string[];
   };
+  performance?: {
+    enableStreaming?: boolean;
+    enablePreloading?: boolean;
+    cacheStrategy?: 'aggressive' | 'conservative' | 'none';
+  };
 }
 
 export interface CustomContext {
@@ -19,7 +26,10 @@ export interface CustomContext {
   userAgent: string;
   isBot: boolean;
   hostPreferences: HostPreferences;
-  renderMode: 'ssr' | 'csr';
+  renderStrategy: RenderStrategy;
+  path: string;
+  timestamp: number;
+  requestId: string;
 }
 
 declare global {

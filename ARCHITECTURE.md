@@ -34,6 +34,12 @@ The Express-based custom server handles:
 - Implements caching for performance
 - Supports dynamic preference updates
 
+#### `RenderStrategyService`
+- Determines optimal rendering mode per request
+- Supports SSR, CSR, and hybrid rendering
+- Path-based rendering strategy selection
+- Performance and SEO optimization
+
 #### `MiddlewareManager`
 - Manages custom middleware pipeline
 - Supports conditional middleware application
@@ -43,6 +49,13 @@ The Express-based custom server handles:
 - Centralizes configuration management
 - Supports environment-based settings
 - Provides feature flag functionality
+- Singleton pattern for global access
+
+#### `PerformanceMonitor`
+- Tracks request performance metrics
+- Provides real-time statistics
+- Supports performance analytics
+- Memory and response time monitoring
 
 ### 3. Components
 
@@ -62,6 +75,11 @@ The Express-based custom server handles:
 - Exposes host preferences for client-side access
 - Supports dynamic preference fetching
 
+#### `/api/performance`
+- Exposes performance metrics and statistics
+- Supports real-time monitoring and debugging
+- Configurable time window for data analysis
+
 ## Request Flow
 
 1. **Request Reception**: Express server receives request
@@ -69,29 +87,44 @@ The Express-based custom server handles:
 3. **Bot Detection**: Analyzes user-agent for bot patterns
 4. **Preference Loading**: Fetches host-specific configuration
 5. **Middleware Processing**: Applies conditional middleware
-6. **Render Mode Selection**: 
-   - Bot → SSR with full HTML
-   - User → CSR with minimal shell
-7. **Response**: Sends appropriate content
+6. **Render Strategy Selection**: 
+   - Bot → SSR with full HTML and SEO optimization
+   - SEO-critical paths → Hybrid rendering
+   - Performance-critical paths → CSR
+   - Default → CSR with hydration
+7. **Performance Monitoring**: Track metrics and cache headers
+8. **Response**: Sends appropriate content with optimized headers
 
 ## Configuration
 
 ### Environment Variables
 
 ```bash
-# Server
+# Server Configuration
 PORT=3000
 HOSTNAME=localhost
 NODE_ENV=development
 
-# Features
+# Feature Flags
 ENABLE_ANALYTICS=true
 ENABLE_BOT_DETECTION=true
 ENABLE_HOST_CUSTOMIZATION=true
-
-# Security
 ENABLE_SECURITY_HEADERS=true
+ENABLE_STREAMING=false
+ENABLE_PRELOADING=true
+ENABLE_ABTESTING=false
+
+# Performance Configuration
+CACHE_TTL=300000
+MAX_CACHE_SIZE=100
+ENABLE_COMPRESSION=true
+ENABLE_MINIFICATION=true
+
+# Security Configuration
 ALLOWED_ORIGINS=*
+ENABLE_CSP=true
+ENABLE_HSTS=true
+MAX_REQUEST_SIZE=10mb
 ```
 
 ### Host Configuration

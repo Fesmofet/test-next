@@ -1,4 +1,6 @@
 import { Express, Request, Response, NextFunction } from 'express';
+import { PerformanceMonitor } from './performance-monitor';
+import { ConfigManager } from './config-manager';
 
 export type CustomMiddleware = (req: Request, res: Response, next: NextFunction) => void | Promise<void>;
 
@@ -161,7 +163,7 @@ export class MiddlewareManager {
         statusCode: res.statusCode,
         duration,
         isBot: req.customContext?.isBot || false,
-        renderMode: req.customContext?.renderMode || 'unknown'
+        renderMode: req.customContext?.renderStrategy?.mode || 'unknown'
       };
       
       if (process.env.NODE_ENV === 'development') {
