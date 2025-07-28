@@ -61,6 +61,12 @@ app.prepare().then(() => {
   middlewareManager.applyMiddlewares(server);
 
   server.get('*', (req, res) => {
+    // Pass additional headers for Next.js App Router
+    req.headers['x-path'] = req.path;
+    req.headers['x-host'] = req.get('host') || 'default';
+    req.headers['x-user-agent'] = req.get('user-agent') || '';
+    req.headers['x-is-bot'] = req.customContext?.isBot?.toString() || 'false';
+    
     return handle(req, res);
   });
 

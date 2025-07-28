@@ -1,20 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { HostPreferencesService } from '../../../services/host-preferences';
 import { PerformanceMonitor } from '../../../services/performance-monitor';
-
-const performanceMonitor = PerformanceMonitor.getInstance();
 
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url);
-    const timeWindow = parseInt(searchParams.get('timeWindow') || '3600000', 10);
+    const hostPreferencesService = new HostPreferencesService();
+    const performanceMonitor = new PerformanceMonitor();
     
-    const stats = performanceMonitor.getStats(timeWindow);
-    const uptime = performanceMonitor.getUptime();
+    const cacheStats = hostPreferencesService.getCacheStats();
+    const performanceStats = performanceMonitor.getStats();
     
-    return NextResponse.json({
-      stats,
-      uptime,
-      timestamp: new Date().toISOString()
+    const stats = {
+      timestamp: new Date().toISOString(),
+      cache: cacheStats,
+      performance: performanceStats,
+      system: {
+        memory: process.memoryUsage(),
+        uptime: process.uptime(),
+        nodeVersion: process.version
+      }
+    };
+    
+    return NextResponse.json(stats, {
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache'
+      }
     });
   } catch (error) {
     console.error('Error fetching performance stats:', error);

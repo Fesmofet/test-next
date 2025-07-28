@@ -2,11 +2,14 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { HostPreferences } from '../types/custom-context';
+import { RenderStrategy } from '../services/render-strategy';
 
 interface HostContextType {
   preferences: HostPreferences | null;
   loading: boolean;
   error: string | null;
+  renderStrategy: RenderStrategy | null;
+  isBot: boolean;
 }
 
 const HostContext = createContext<HostContextType | undefined>(undefined);
@@ -14,9 +17,16 @@ const HostContext = createContext<HostContextType | undefined>(undefined);
 interface HostProviderProps {
   children: React.ReactNode;
   initialPreferences?: HostPreferences;
+  renderStrategy?: RenderStrategy;
+  isBot?: boolean;
 }
 
-export function HostProvider({ children, initialPreferences }: HostProviderProps) {
+export function HostProvider({ 
+  children, 
+  initialPreferences, 
+  renderStrategy,
+  isBot = false 
+}: HostProviderProps) {
   const [preferences, setPreferences] = useState<HostPreferences | null>(
     initialPreferences || null
   );
@@ -54,7 +64,9 @@ export function HostProvider({ children, initialPreferences }: HostProviderProps
   const value: HostContextType = {
     preferences,
     loading,
-    error
+    error,
+    renderStrategy: renderStrategy || null,
+    isBot
   };
 
   return (

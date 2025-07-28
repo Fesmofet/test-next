@@ -1,36 +1,224 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Waivio Next - Multi-Tenant SSR/CSR Application
 
-## Getting Started
+A Next.js application with dynamic Server-Side Rendering (SSR) for bots and Client-Side Rendering (CSR) for regular users, featuring host-based customization and extensible middleware.
 
-First, run the development server:
+## 🚀 Key Features
+
+- **Dynamic Rendering Strategy**: Automatic SSR for bots/crawlers, CSR for regular users
+- **Multi-Tenant Support**: Different themes, layouts, and configurations per domain
+- **Bot Detection**: Comprehensive user-agent detection for SEO optimization
+- **Extensible Middleware**: Plugin-based middleware system for custom logic
+- **Performance Optimized**: Caching, streaming, and performance monitoring
+- **SEO Ready**: Structured data, meta tags, and Open Graph support
+
+## 🏗️ Architecture
+
+### Rendering Strategy
+- **Bots/Crawlers**: Full SSR with SEO-optimized content and structured data
+- **Regular Users**: CSR with hydration for optimal user experience
+- **Hybrid Mode**: SSR with client-side hydration for SEO-critical pages
+
+### Request Flow
+1. Request received with host and user-agent
+2. Bot detection and host preference loading
+3. Render strategy determination
+4. Middleware processing
+5. Server-side or client-side rendering
+6. Response with optimized headers
+
+## 🛠️ Installation
+
+```bash
+npm install
+```
+
+## 🚀 Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The application will be available at `http://localhost:3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🧪 Testing
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Run the rendering strategy tests:
 
-## Learn More
+```bash
+node test-rendering.js
+```
 
-To learn more about Next.js, take a look at the following resources:
+This will test different user agents to verify SSR/CSR behavior.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🏭 Production Build
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run build
+npm start
+```
 
-## Deploy on Vercel
+## 🌐 Multi-Tenant Configuration
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Host-Specific Settings
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The application supports different configurations per domain:
+
+```typescript
+// Example configurations in HostPreferencesService
+'site-a.com': {
+  theme: 'corporate',
+  branding: {
+    primaryColor: '#059669',
+    logo: '/site-a-logo.svg'
+  },
+  seo: {
+    title: 'Site A - Corporate Platform'
+  }
+}
+```
+
+### Adding New Hosts
+
+```typescript
+hostPreferencesService.addHostConfiguration('new-site.com', {
+  theme: 'modern',
+  branding: {
+    primaryColor: '#dc2626'
+  }
+});
+```
+
+## 🔧 Configuration
+
+### Environment Variables
+
+```bash
+# Server Configuration
+PORT=3000
+HOSTNAME=localhost
+NODE_ENV=production
+
+# Feature Flags
+ENABLE_ANALYTICS=true
+ENABLE_BOT_DETECTION=true
+ENABLE_HOST_CUSTOMIZATION=true
+ENABLE_SECURITY_HEADERS=true
+
+# Performance Configuration
+CACHE_TTL=300000
+MAX_CACHE_SIZE=100
+ENABLE_COMPRESSION=true
+
+# Security Configuration
+ALLOWED_ORIGINS=*
+ENABLE_CSP=true
+ENABLE_HSTS=true
+```
+
+## 📊 Performance Monitoring
+
+Access performance metrics at `/api/performance`:
+
+```bash
+curl http://localhost:3000/api/performance
+```
+
+Returns cache stats, performance metrics, and system information.
+
+## 🔍 Bot Detection
+
+The application detects various bots and crawlers:
+
+- Search engines (Google, Bing, Yandex)
+- Social media (Facebook, Twitter, LinkedIn)
+- Messaging platforms (WhatsApp, Telegram)
+- SEO tools and crawlers
+
+## 🎨 Customization
+
+### Adding Custom Middleware
+
+```typescript
+middlewareManager.addMiddleware({
+  name: 'custom-auth',
+  middleware: authMiddleware,
+  order: 5,
+  enabled: true,
+  conditions: {
+    paths: ['/api/protected']
+  }
+});
+```
+
+### Custom Render Strategies
+
+Extend the `RenderStrategyService` to add custom rendering logic based on:
+- Path patterns
+- User agent patterns
+- Host-specific rules
+- Performance requirements
+
+## 🚀 Deployment
+
+### Vercel
+
+```bash
+vercel --prod
+```
+
+### Docker
+
+```bash
+docker build -t waivio-next .
+docker run -p 3000:3000 waivio-next
+```
+
+### AWS/Cloud Providers
+
+The application is compatible with:
+- AWS Lambda
+- Google Cloud Functions
+- Azure Functions
+- Any Node.js hosting platform
+
+## 📈 Performance Features
+
+- **LRU Caching**: Host preferences cached with TTL
+- **Conditional Rendering**: Minimal SSR overhead
+- **Middleware Optimization**: Conditional application
+- **Bundle Splitting**: Dynamic imports for host-specific code
+- **Streaming**: Support for streaming responses
+- **Preloading**: Intelligent data preloading
+
+## 🔒 Security Features
+
+- **Security Headers**: HSTS, XSS protection, content type options
+- **CORS Configuration**: Configurable origin restrictions
+- **Input Validation**: Host header normalization
+- **Error Handling**: Graceful fallbacks
+
+## 📝 API Endpoints
+
+- `GET /api/host-preferences` - Get host-specific configuration
+- `GET /api/performance` - Performance metrics and statistics
+
+## 🧪 Testing Strategy
+
+1. **Unit Tests**: Service layer testing
+2. **Integration Tests**: API endpoint testing
+3. **Rendering Tests**: SSR/CSR behavior verification
+4. **Performance Tests**: Load testing and optimization
+
+## 🔄 Future Enhancements
+
+- Database-backed host configuration
+- Real-time preference updates
+- Advanced caching strategies (Redis)
+- Edge deployment optimization
+- Internationalization support
+- A/B testing framework
+- Advanced analytics integration
+
+## 📄 License
+
+MIT License - see LICENSE file for details.

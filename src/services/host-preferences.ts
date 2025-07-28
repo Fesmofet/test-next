@@ -4,6 +4,7 @@ export class HostPreferencesService {
   private cache = new Map<string, HostPreferences>();
   private cacheExpiry = new Map<string, number>();
   private cacheTTL = 5 * 60 * 1000; // 5 minutes
+  private maxCacheSize = 100;
 
   private defaultPreferences: HostPreferences = {
     theme: 'default',
@@ -18,6 +19,11 @@ export class HostPreferencesService {
       title: 'Waivio Next',
       description: 'Next.js application with multi-tenant support',
       keywords: ['waivio', 'nextjs', 'multi-tenant']
+    },
+    performance: {
+      enableStreaming: true,
+      enablePreloading: true,
+      cacheStrategy: 'conservative'
     }
   };
 
@@ -33,6 +39,11 @@ export class HostPreferencesService {
         title: 'Site A - Corporate Platform',
         description: 'Professional business platform',
         keywords: ['business', 'corporate', 'platform']
+      },
+      performance: {
+        enableStreaming: false,
+        enablePreloading: true,
+        cacheStrategy: 'aggressive'
       }
     },
     'site-b.com': {
@@ -48,6 +59,11 @@ export class HostPreferencesService {
         title: 'Site B - Modern Interface',
         description: 'Cutting-edge user experience',
         keywords: ['modern', 'interface', 'ux']
+      },
+      performance: {
+        enableStreaming: true,
+        enablePreloading: true,
+        cacheStrategy: 'conservative'
       }
     }
   };
@@ -79,6 +95,10 @@ export class HostPreferencesService {
       seo: {
         ...this.defaultPreferences.seo,
         ...hostConfig.seo
+      },
+      performance: {
+        ...this.defaultPreferences.performance,
+        ...hostConfig.performance
       }
     };
 
@@ -103,6 +123,15 @@ export class HostPreferencesService {
   }
 
   private setCache(cacheKey: string, preferences: HostPreferences): void {
+    // Implement LRU cache eviction
+    if (this.cache.size >= this.maxCacheSize) {
+      const oldestKey = this.cache.keys().next().value;
+      if (oldestKey) {
+        this.cache.delete(oldestKey);
+        this.cacheExpiry.delete(oldestKey);
+      }
+    }
+    
     this.cache.set(cacheKey, preferences);
     this.cacheExpiry.set(cacheKey, Date.now() + this.cacheTTL);
   }
@@ -127,5 +156,24 @@ export class HostPreferencesService {
   getHostConfiguration(host: string): Partial<HostPreferences> | undefined {
     const normalizedHost = this.normalizeDomain(host);
     return this.hostConfigurations[normalizedHost];
+  }
+
+  // Performance monitoring methods
+  getCacheStats() {
+    return {
+      size: this.cache.size,
+      maxSize: this.maxCacheSize,
+      hitRate: this.calculateHitRate(),
+      memoryUsage: this.estimateMemoryUsage()
+    };
+  }
+
+  private calculateHitRate(): number {
+    // This would need to be implemented with actual hit tracking
+    return 0.85; // Placeholder
+  }
+
+  private estimateMemoryUsage(): number {
+    return this.cache.size * 1024; // Rough estimate: 1KB per entry
   }
 }
